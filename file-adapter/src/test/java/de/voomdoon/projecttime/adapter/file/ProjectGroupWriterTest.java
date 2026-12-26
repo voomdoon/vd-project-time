@@ -81,7 +81,7 @@ class ProjectGroupWriterTest extends TestBase {
 		List<String> actuals = Files.readAllLines(file, StandardCharsets.UTF_8);
 
 		assertThat(actuals).containsExactly(
-				"date\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23",
+				"date (UTC)\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23",
 				"2024-03-01\t1\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0");
 	}
 

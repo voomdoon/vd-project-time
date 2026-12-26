@@ -4,7 +4,8 @@ import java.time.LocalDate;
 import java.util.Arrays;
 
 /**
- * DOCME add JavaDoc for
+ * Tracked time of one day, in seconds per hour. Date and hours are UTC; conversion to a local time zone is up to the
+ * presentation.
  *
  * @author André Schulz
  *
@@ -26,6 +27,7 @@ public class ProjectDay {
 	 * DOCME add JavaDoc for constructor ProjectDay
 	 * 
 	 * @param date
+	 *            the date in UTC
 	 * @since 0.1.0
 	 */
 	public ProjectDay(LocalDate date) {
@@ -36,6 +38,7 @@ public class ProjectDay {
 	 * DOCME add JavaDoc for method addHours
 	 * 
 	 * @param hours
+	 *            seconds per UTC hour
 	 * @return
 	 * @since 0.1.0
 	 */

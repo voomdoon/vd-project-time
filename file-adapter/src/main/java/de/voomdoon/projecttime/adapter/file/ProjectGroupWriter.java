@@ -19,9 +19,11 @@ import de.voomdoon.projecttime.model.ProjectGroup;
 public class ProjectGroupWriter {
 
 	/**
+	 * Headline of a group file. It states that dates and hours are UTC.
+	 * 
 	 * @since 0.1.0
 	 */
-	private static final String HEADLINE = "date\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23";
+	static final String HEADLINE = "date (UTC)\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23";
 
 	/**
 	 * @since 0.1.0

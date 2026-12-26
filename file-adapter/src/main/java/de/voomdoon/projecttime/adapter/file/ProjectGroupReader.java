@@ -11,7 +11,7 @@ import de.voomdoon.projecttime.model.ProjectDay;
 import de.voomdoon.projecttime.model.ProjectGroup;
 
 /**
- * Reader for {@link ProjectGroup}.
+ * Reader for {@link ProjectGroup}. Dates and hours in a group file are UTC.
  *
  * @author André Schulz
  *
@@ -82,10 +82,24 @@ public class ProjectGroupReader {
 	private void readDays(Path file, ProjectGroup group) throws IOException {
 		Queue<String> lines = new LinkedList<>(Files.readAllLines(file));
 
-		lines.poll();// headline
+		validateHeadline(lines.poll(), file);
 
 		while (!lines.isEmpty()) {
 			group.addDay(parseDay(lines.poll()));
+		}
+	}
+
+	/**
+	 * Rejects files that do not state UTC, as their hours would be misinterpreted.
+	 * 
+	 * @param headline
+	 * @param file
+	 * @throws IOException
+	 * @since 0.1.0
+	 */
+	private void validateHeadline(String headline, Path file) throws IOException {
+		if (!ProjectGroupWriter.HEADLINE.equals(headline)) {
+			throw new IOException("Unexpected headline in file (expected UTC format): " + file);
 		}
 	}
 }
