@@ -26,7 +26,7 @@ class ProjectGroupTest extends TestBase {
 	/**
 	 * @since 0.1.0
 	 */
-	private static final String ANY_NAME = "test-group";
+	private static final GroupName ANY_NAME = new GroupName("test-group");
 
 	/**
 	 * @since 0.1.0
@@ -110,7 +110,7 @@ class ProjectGroupTest extends TestBase {
 
 		ProjectGroup group = new ProjectGroup(ANY_NAME);
 
-		String actual = group.getName();
+		GroupName actual = group.getName();
 
 		assertThat(actual).isEqualTo(ANY_NAME);
 	}

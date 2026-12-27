@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.List;
 
+import de.voomdoon.projecttime.model.GroupName;
 import de.voomdoon.projecttime.model.ProjectDay;
 import de.voomdoon.projecttime.model.ProjectGroup;
 
@@ -28,7 +28,7 @@ public class ProjectGroupReader {
 	 * @since 0.1.0
 	 */
 	public ProjectGroup read(Path file) throws IOException {
-		ProjectGroup result = new ProjectGroup(getName(file));
+		ProjectGroup result = new ProjectGroup(readGroupName(file));
 
 		readDays(file, result);
 
@@ -45,7 +45,7 @@ public class ProjectGroupReader {
 	private String getName(Path file) {
 		String name = file.getName(file.getNameCount() - 1).toFile().getName();
 
-		return name.substring(0, name.indexOf(".group.vdpt"));
+		return name.substring(0, name.length() - ".group.vdpt".length());
 	}
 
 	/**
@@ -80,12 +80,33 @@ public class ProjectGroupReader {
 	 * @since 0.1.0
 	 */
 	private void readDays(Path file, ProjectGroup group) throws IOException {
-		Queue<String> lines = new LinkedList<>(Files.readAllLines(file));
+		List<String> lines = Files.readAllLines(file);
 
-		validateHeadline(lines.poll(), file);
+		validateHeadline(lines.isEmpty() ? null : lines.get(0), file);
 
-		while (!lines.isEmpty()) {
-			group.addDay(parseDay(lines.poll()));
+		for (int i = 1; i < lines.size(); i++) {
+			if (!lines.get(i).isBlank()) {
+				readDay(lines.get(i), group, "line " + (i + 1) + " of " + file);
+			}
+		}
+	}
+
+	/**
+	 * @param line
+	 *            line of a day
+	 * @param group
+	 *            {@link ProjectGroup} to add the day to
+	 * @param location
+	 *            line number and file, for the error message
+	 * @throws IOException
+	 *             if the line cannot be parsed
+	 * @since 0.1.0
+	 */
+	private void readDay(String line, ProjectGroup group, String location) throws IOException {
+		try {
+			group.addDay(parseDay(line));
+		} catch (RuntimeException e) {
+			throw new IOException("Invalid " + location, e);
 		}
 	}
 
@@ -93,13 +114,32 @@ public class ProjectGroupReader {
 	 * Rejects files that do not state UTC, as their hours would be misinterpreted.
 	 * 
 	 * @param headline
+	 *            first line, {@code null} if the file is empty
 	 * @param file
+	 *            the group file, for the error message
 	 * @throws IOException
+	 *             if the headline does not match {@link ProjectGroupWriter#HEADLINE}
 	 * @since 0.1.0
 	 */
 	private void validateHeadline(String headline, Path file) throws IOException {
-		if (!ProjectGroupWriter.HEADLINE.equals(headline)) {
-			throw new IOException("Unexpected headline in file (expected UTC format): " + file);
+		if (headline == null || !ProjectGroupWriter.HEADLINE.equals(headline.replace("\uFEFF", ""))) {
+			throw new IOException("Unexpected headline in file: " + file + " (expected: " + ProjectGroupWriter.HEADLINE + ")");
+		}
+	}
+
+	/**
+	 * @param file
+	 *            the group file
+	 * @return the {@link GroupName} given by the file name
+	 * @throws IOException
+	 *             if the file name is not a valid group name
+	 * @since 0.1.0
+	 */
+	private GroupName readGroupName(Path file) throws IOException {
+		try {
+			return new GroupName(getName(file));
+		} catch (IllegalArgumentException e) {
+			throw new IOException("Invalid group file name: " + file, e);
 		}
 	}
 }

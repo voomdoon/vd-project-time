@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import de.voomdoon.projecttime.model.GroupName;
 import de.voomdoon.projecttime.model.Project;
 import de.voomdoon.projecttime.model.ProjectDay;
 import de.voomdoon.projecttime.model.ProjectGroup;
@@ -43,7 +44,7 @@ class ProjectWriterTest extends TestBase {
 		logTestStart();
 
 		Project project = new Project("test-project");
-		ProjectGroup group = new ProjectGroup("test-group");
+		ProjectGroup group = new ProjectGroup(new GroupName("test-group"));
 		group.addDay(new ProjectDay(ANY_DATE).addHours(constructHours1()));
 		project.addGroup(group);
 
@@ -62,7 +63,7 @@ class ProjectWriterTest extends TestBase {
 		logTestStart();
 
 		Project project = new Project("test-project");
-		ProjectGroup group = new ProjectGroup("test-group");
+		ProjectGroup group = new ProjectGroup(new GroupName("test-group"));
 		group.addDay(new ProjectDay(ANY_DATE).addHours(constructHours1()));
 		project.addGroup(group);
 

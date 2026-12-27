@@ -1,10 +1,11 @@
 package de.voomdoon.projecttime.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 import de.voomdoon.testing.tests.TestBase;
@@ -32,7 +33,7 @@ class ProjectTest extends TestBase {
 
 		Project project = new Project(ANY_NAME);
 
-		project.addGroup(new ProjectGroup("test-group"));
+		project.addGroup(new ProjectGroup(new GroupName("test-group")));
 
 		List<ProjectGroup> actuals = project.getGroups();
 
@@ -48,9 +49,29 @@ class ProjectTest extends TestBase {
 
 		Project project = new Project(ANY_NAME);
 
-		project.addGroup(new ProjectGroup("test-group"));
+		project.addGroup(new ProjectGroup(new GroupName("test-group")));
 
-		assertThrows(IllegalArgumentException.class, () -> project.addGroup(new ProjectGroup("test-group")));
+		ProjectGroup duplicate = new ProjectGroup(new GroupName("test-group"));
+
+		ThrowingCallable action = () -> project.addGroup(duplicate);
+
+		assertThatThrownBy(action).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testAddGroup_error_IllegalArgumentException_nameDiffersOnlyInCase() throws Exception {
+		logTestStart();
+
+		Project project = new Project(ANY_NAME);
+		project.addGroup(new ProjectGroup(new GroupName("work")));
+		ProjectGroup duplicate = new ProjectGroup(new GroupName("Work"));
+
+		ThrowingCallable action = () -> project.addGroup(duplicate);
+
+		assertThatThrownBy(action).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	/**
@@ -62,8 +83,8 @@ class ProjectTest extends TestBase {
 
 		Project project = new Project(ANY_NAME);
 
-		project.addGroup(new ProjectGroup("test-group1"));
-		project.addGroup(new ProjectGroup("test-group2"));
+		project.addGroup(new ProjectGroup(new GroupName("test-group1")));
+		project.addGroup(new ProjectGroup(new GroupName("test-group2")));
 
 		List<ProjectGroup> actuals = project.getGroups();
 

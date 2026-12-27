@@ -58,7 +58,8 @@ public class ProjectReader {
 	 */
 	private void readGroups(Path directory, Project result) throws IOException {
 		for (File file : directory.toFile().listFiles()) {
-			if (file.getName().endsWith(".group.vdpt")) {
+			// dot files are not groups, e.g. the "._" copies created by macOS
+			if (file.getName().endsWith(".group.vdpt") && !file.getName().startsWith(".")) {
 				ProjectGroup group = groupReader.read(file.toPath());
 				result.addGroup(group);
 			}

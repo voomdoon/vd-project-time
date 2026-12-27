@@ -23,7 +23,7 @@ public class ProjectGroup {
 	/**
 	 * @since 0.1.0
 	 */
-	private String name;
+	private GroupName name;
 
 	/**
 	 * DOCME add JavaDoc for constructor ProjectGroup
@@ -31,7 +31,7 @@ public class ProjectGroup {
 	 * @param name
 	 * @since 0.1.0
 	 */
-	public ProjectGroup(String name) {
+	public ProjectGroup(GroupName name) {
 		this.name = name;
 	}
 
@@ -64,7 +64,7 @@ public class ProjectGroup {
 	 * @return
 	 * @since 0.1.0
 	 */
-	public String getName() {
+	public GroupName getName() {
 		return name;
 	}
 

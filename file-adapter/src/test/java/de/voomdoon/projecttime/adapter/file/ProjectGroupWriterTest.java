@@ -16,6 +16,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import de.voomdoon.projecttime.model.GroupName;
 import de.voomdoon.projecttime.model.ProjectDay;
 import de.voomdoon.projecttime.model.ProjectGroup;
 import de.voomdoon.testing.file.TempFileExtension;
@@ -42,7 +43,7 @@ class ProjectGroupWriterTest extends TestBase {
 	/**
 	 * @since 0.1.0
 	 */
-	private static final String ANY_NAME = "test-group";
+	private static final GroupName ANY_NAME = new GroupName("test-group");
 
 	/**
 	 * @since 0.1.0
@@ -158,7 +159,7 @@ class ProjectGroupWriterTest extends TestBase {
 	void testWrite_longName(@TempOutputDirectory Path output) throws Exception {
 		logTestStart();
 
-		ProjectGroup group = new ProjectGroup("a".repeat(200));
+		ProjectGroup group = new ProjectGroup(new GroupName("a".repeat(200)));
 
 		Path actual = writer.write(group, output);
 
@@ -172,7 +173,7 @@ class ProjectGroupWriterTest extends TestBase {
 	void testWrite_currentDirectory() throws Exception {
 		logTestStart();
 
-		ProjectGroup group = new ProjectGroup("written-to-current-directory");
+		ProjectGroup group = new ProjectGroup(new GroupName("written-to-current-directory"));
 
 		Path file = writer.write(group, Path.of(""));
 

@@ -2,11 +2,13 @@ package de.voomdoon.projecttime.adapter.file;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import de.voomdoon.projecttime.model.Project;
 import de.voomdoon.projecttime.model.ProjectDay;
@@ -92,5 +94,19 @@ class ProjectReaderTest extends TestBase {
 	 */
 	private int[] constructHours1() {
 		return new int[] { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testRead_groups_ignoreDotFiles(@TempDir Path directory) throws Exception {
+		logTestStart();
+
+		Files.writeString(directory.resolve("._work.group.vdpt"), "copy artefact");
+
+		Project actual = reader.read(directory);
+
+		assertThat(actual.getGroups()).isEmpty();
 	}
 }

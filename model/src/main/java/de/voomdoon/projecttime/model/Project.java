@@ -39,8 +39,8 @@ public class Project {
 	 * @since 0.1.0
 	 */
 	public void addGroup(ProjectGroup group) {
-		ProjectGroup existingGroup = groups.stream().filter(g -> g.getName().equals(group.getName())).findAny()
-				.orElse(null);
+		ProjectGroup existingGroup = groups.stream().filter(g -> isSameFile(g.getName(), group.getName()))
+				.findAny().orElse(null);
 
 		if (existingGroup != null) {
 			throw new IllegalArgumentException("Group with name " + group.getName() + " already exists!");
@@ -68,5 +68,19 @@ public class Project {
 	 */
 	public String getName() {
 		return name;
+	}
+
+	/**
+	 * Group names are file names, which are not case sensitive on every file system.
+	 * 
+	 * @param first
+	 *            a {@link GroupName}
+	 * @param second
+	 *            another {@link GroupName}
+	 * @return {@code true} if both names lead to the same file
+	 * @since 0.1.0
+	 */
+	private boolean isSameFile(GroupName first, GroupName second) {
+		return first.value().equalsIgnoreCase(second.value());
 	}
 }

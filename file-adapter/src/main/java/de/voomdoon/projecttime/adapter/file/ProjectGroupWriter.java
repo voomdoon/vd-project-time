@@ -81,7 +81,7 @@ public class ProjectGroupWriter {
 	 * @since 0.1.0
 	 */
 	private Path getFile(ProjectGroup group, Path directory) {
-		return Path.of(directory.toString(), group.getName() + ".group.vdpt");
+		return Path.of(directory.toString(), group.getName().value() + ".group.vdpt");
 	}
 
 	/**
