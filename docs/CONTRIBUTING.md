@@ -5,6 +5,7 @@ General rules: [coding-conventions](https://github.com/voomdoon/coding-conventio
 ## Architecture
 
 - `model` holds the data and its rules, `service` the behavior, `view` only what is needed for display.
+- `cli` builds the only JAR and delegates to the GUI.
 - Dates and hours are UTC. Conversion to a time zone happens only for display and statistics.
 - Code that needs the current time gets a `java.time.Clock` injected.
 - New modules use a released parent where one exists.

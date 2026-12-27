@@ -4,18 +4,15 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>de.voomdoon.tool</groupId>
-		<artifactId>vd-tool-parent</artifactId>
-		<version>0.2.0-SNAPSHOT</version>
+		<groupId>de.voomdoon.util</groupId>
+		<artifactId>vd-util-parent</artifactId>
+		<version>0.2.2</version>
+		<relativePath />
 	</parent>
 
 	<groupId>de.voomdoon.projecttime</groupId>
 	<artifactId>project-time-statistics</artifactId>
 	<version>0.1.0-SNAPSHOT</version>
-
-	<properties>
-		<toolMainClass>TODO</toolMainClass>
-	</properties>
 
 	<dependencies>
 		<!-- + + + + + + + + + + compile dependencies + + + + + + + + + + -->
