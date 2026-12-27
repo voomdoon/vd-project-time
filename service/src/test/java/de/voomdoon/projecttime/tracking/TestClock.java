@@ -13,7 +13,7 @@ import java.time.ZoneOffset;
  *
  * @since 0.1.0
  */
-class TestClock extends Clock {
+public class TestClock extends Clock {
 
 	/**
 	 * @since 0.1.0
@@ -25,7 +25,7 @@ class TestClock extends Clock {
 	 *            initial instant, ISO-8601
 	 * @since 0.1.0
 	 */
-	TestClock(String start) {
+	public TestClock(String start) {
 		now = Instant.parse(start);
 	}
 
@@ -58,7 +58,7 @@ class TestClock extends Clock {
 	 *            time to move forward
 	 * @since 0.1.0
 	 */
-	void advance(Duration duration) {
+	public void advance(Duration duration) {
 		now = now.plus(duration);
 	}
 }
