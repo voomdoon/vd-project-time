@@ -1,14 +1,18 @@
 package de.voomdoon.projecttime.adapter.file;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assumptions.assumeThat;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -83,6 +87,98 @@ class ProjectGroupWriterTest extends TestBase {
 		assertThat(actuals).containsExactly(
 				"date (UTC)\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23",
 				"2024-03-01\t1\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0");
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_error_IOException_whenTargetCannotBeReplaced(@TempOutputDirectory Path output) throws Exception {
+		logTestStart();
+
+		Files.createDirectories(output.resolve("test-group.group.vdpt").resolve("content"));
+		ProjectGroup group = new ProjectGroup(ANY_NAME);
+
+		ThrowingCallable action = () -> writer.write(group, output);
+
+		assertThatThrownBy(action).isInstanceOf(IOException.class);
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_error_IOException_leavesNoTemporaryFile(@TempOutputDirectory Path output) throws Exception {
+		logTestStart();
+
+		Files.createDirectories(output.resolve("test-group.group.vdpt").resolve("content"));
+		ProjectGroup group = new ProjectGroup(ANY_NAME);
+
+		catchThrowable(() -> writer.write(group, output));
+
+		assertThat(output.toFile().list()).containsExactly("test-group.group.vdpt");
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_existingFile_isReplaced(@TempOutputDirectory Path output) throws Exception {
+		logTestStart();
+
+		ProjectGroup group = new ProjectGroup(ANY_NAME);
+		writer.write(group, output);
+		group.addDay(constructDay1());
+
+		Path file = writer.write(group, output);
+
+		assertThat(Files.readAllLines(file)).hasSize(2);
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_existingFile_leavesNoTemporaryFile(@TempOutputDirectory Path output) throws Exception {
+		logTestStart();
+
+		ProjectGroup group = new ProjectGroup(ANY_NAME);
+		writer.write(group, output);
+		group.addDay(constructDay1());
+
+		writer.write(group, output);
+
+		assertThat(output.toFile().list()).containsExactly("test-group.group.vdpt");
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_longName(@TempOutputDirectory Path output) throws Exception {
+		logTestStart();
+
+		ProjectGroup group = new ProjectGroup("a".repeat(200));
+
+		Path actual = writer.write(group, output);
+
+		assertThat(actual).isRegularFile();
+	}
+
+	/**
+	 * @since 0.1.0
+	 */
+	@Test
+	void testWrite_currentDirectory() throws Exception {
+		logTestStart();
+
+		ProjectGroup group = new ProjectGroup("written-to-current-directory");
+
+		Path file = writer.write(group, Path.of(""));
+
+		assertThat(file).isRegularFile();
+
+		Files.delete(file);
 	}
 
 	/**

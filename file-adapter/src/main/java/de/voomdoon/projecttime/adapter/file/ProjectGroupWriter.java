@@ -3,6 +3,7 @@ package de.voomdoon.projecttime.adapter.file;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import de.voomdoon.logging.LogManager;
 import de.voomdoon.logging.Logger;
@@ -42,7 +43,7 @@ public class ProjectGroupWriter {
 	public Path write(ProjectGroup group, Path directory) throws IOException {
 		Path file = getFile(group, directory);
 		logger.trace("writing to " + file);
-		Files.writeString(file, getContent(group));
+		replace(file, getContent(group));
 
 		return file;
 	}
@@ -81,5 +82,27 @@ public class ProjectGroupWriter {
 	 */
 	private Path getFile(ProjectGroup group, Path directory) {
 		return Path.of(directory.toString(), group.getName() + ".group.vdpt");
+	}
+
+	/**
+	 * Writes to a temporary file first, so that a crash while writing does not destroy the existing file.
+	 * 
+	 * @param file
+	 *            file to replace
+	 * @param content
+	 *            new content
+	 * @throws IOException
+	 *             if the file cannot be written or moved
+	 * @since 0.1.0
+	 */
+	private void replace(Path file, String content) throws IOException {
+		Path temporary = Files.createTempFile(file.toAbsolutePath().getParent(), "group", ".tmp");
+
+		try {
+			Files.writeString(temporary, content);
+			Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+		} finally {
+			Files.deleteIfExists(temporary);
+		}
 	}
 }
